@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoshino SMP - Minecraft Server</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --mc-green: #3dd68c;
+            --mc-dark: #1e1e1e;
+            --mc-light: #f5f5f5;
+            --mc-red: #e74c3c;
+            --mc-dirt: #7a5c3c;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--mc-dark);
+            color: var(--mc-light);
+            background-image: url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a47801c1-669e-4356-a50b-612baf1db5c8.png');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .mc-font {
+            font-family: 'Minecraft', sans-serif;
+        }
+        
+        .minecraft-btn {
+            background-color: var(--mc-green);
+            color: white;
+            border: 2px solid #2a2a2a;
+            border-radius: 4px;
+            padding: 10px 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 0 #2a2a2a;
+            position: relative;
+        }
+        
+        .minecraft-btn:hover {
+            background-color: #32b67a;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #2a2a2a;
+        }
+        
+        .minecraft-btn:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+        
+        .server-status {
+            background-color: rgba(30, 30, 30, 0.8);
+            border: 3px solid var(--mc-green);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .status-online {
+            color: var(--mc-green);
+        }
+        
+        .status-offline {
+            color: var(--mc-red);
+        }
+        
+        .block-pixel {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+        
+        .social-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .social-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .card {
+            background-color: rgba(30, 30, 30, 0.7);
+            border-radius: 8px;
+            border: 2px solid var(--mc-green);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        /* Minecraft scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--mc-green);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #32b67a;
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle decoration -->
+    <div id="particles"></div>
+    
+    <!-- Header Section -->
+    <header class="relative py-10">
+        <div class="container mx-auto px-4 text-center">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1032c4e2-55ee-4528-b28b-4f8b8438d12c.png" alt="Hoshino SMP Logo with cute anime-style characters and pixelated Minecraft elements" class="mx-auto mb-6" />
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 mc-font">HOSHINO SMP</h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8">Your friendly Minecraft survival multiplayer server</p>
+            
+            <!-- Server Status -->
+            <div class="server-status max-w-lg mx-auto">
+                <h3 class="text-2xl font-bold mb-3">SERVER STATUS</h3>
+                <div class="flex items-center justify-center mb-4">
+                    <div class="w-4 h-4 rounded-full bg-green-500 mr-2 status-indicator"></div>
+                    <span class="text-lg status-text status-online">ONLINE</span>
+                </div>
+                <p class="text-lg mb-2">IP: <span class="font-mono">hoshinosmp.my.id</span></p>
+                <p class="text-lg">Port: <span class="font-mono">25603</span></p>
+                <p class="text-sm mt-4 text-gray-400">Last updated: <span id="last-updated">Just now</span></p>
+            </div>
+            
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <a href="https://discord.gg" class="minecraft-btn">Join Discord</a>
+                <a href="https://wa.me" class="minecraft-btn">WhatsApp Group</a>
+                <a href="#" class="minecraft-btn">Admin Chat</a>
+            </div>
+        </div>
+        
+        <!-- Floating Minecraft elements -->
+        <div class="block-pixel floating" style="top:10%; left:5%; background-image: url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/a6f8c04c-e4b5-4da8-9f0e-c955df38dd83.png');" alt="Pixelated diamond ore block"></div>
+        <div class="block-pixel floating" style="top:30%; right:5%; animation-delay: 0.5s; background-image: url('https://placehold.co/32x32');" alt="Pixelated creeper face"></div>
+        <div class="block-pixel floating" style="bottom:10%; left:15%; animation-delay: 1s; background-image: url('https://placehold.co/32x32');" alt="Pixelated star from night sky"></div>
+    </header>
+    
+    <!-- Features Section -->
+    <section class="py-16 bg-opacity-50 bg-black">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 mc-font border-b-2 border-green-500 pb-2 inline-block">SERVER FEATURES</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="card p-6">
+                    <div class="flex justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/261c5ffe-7ee0-4aea-8f23-0f92ecce74d5.png" alt="Pixelated chest with glowing enchantment effect" class="w-16 h-16" />
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-3">Survival with Economy</h3>
+                    <p class="text-gray-300">Experience classic survival with player-driven economy, shops, and trading systems.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="card p-6">
+                    <div class="flex justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/60e02563-c2e1-4ca0-96ff-e35b4638d953.png" alt="Pixelated dragon head with purple particles" class="w-16 h-16" />
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-3">Custom Events</h3>
+                    <p class="text-gray-300">Regular special events like PvP tournaments, building competitions, and scavenger hunts.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="card p-6">
+                    <div class="flex justify-center mb-4">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1c9d4be3-0af8-4cb2-8c90-965eb35f5b2e.png" alt="Pixelated shield with community logo" class="w-16 h-16" />
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-3">Friendly Community</h3>
+                    <p class="text-gray-300">Join our welcoming community of builders, redstoners, and adventurers of all skill levels.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Gallery Section -->
+    <section class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 mc-font border-b-2 border-green-500 pb-2 inline-block">SERVER GALLERY</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Image 1 -->
+                <div class="card overflow-hidden">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/540d8d00-27a4-468f-b09f-b44a40c427a7.png" alt="Beautiful Minecraft medieval castle build at sunset with shaders" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold mb-2">Spawn Area</h3>
+                        <p class="text-gray-300">Our beautiful spawn hub built by community members</p>
+                    </div>
+                </div>
+                
+                <!-- Image 2 -->
+                <div class="card overflow-hidden">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4099c709-c2d7-4fb2-8bc9-602fe0d1f57e.png" alt="Massive automatic redstone farm with complex machinery" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold mb-2">Community Farms</h3>
+                        <p class="text-gray-300">Shared resources and automated farms for all players</p>
+                    </div>
+                </div>
+                
+                <!-- Image 3 -->
+                <div class="card overflow-hidden">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/466fecba-18ec-4eb4-83f8-4bc122387292.png" alt="Group of Minecraft players standing together in netherite armor" class="w-full h-48 object-cover" />
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold mb-2">Community Events</h3>
+                        <p class="text-gray-300">Players gathering for special server events</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Rules Section -->
+    <section class="py-16 bg-opacity-50 bg-black">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 mc-font border-b-2 border-green-500 pb-2 inline-block">SERVER RULES</h2>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-gray-900 bg-opacity-70 p-6 rounded-lg">
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <span>Be respectful to all players - no harassment or hate speech</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <span>No griefing or stealing - this is a trust-based server</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <span>PvP is consensual only unless in designated PvP zones</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <span>No hacked clients or cheats - we have anti-cheat plugins</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-2">✓</span>
+                            <span>Keep the world tidy - fill in creeper holes when possible</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-8 text-center">
+                        <p class="text-gray-400 mb-4">Breaking rules may result in warnings, temporary bans, or permanent removal.</p>
+                        <button id="show-full-rules" class="minecraft-btn">View Full Rules</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Join Section -->
+    <section class="py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-8 mc-font border-b-2 border-green-500 pb-2 inline-block">JOIN HOSHINO SMP</h2>
+            
+            <div class="max-w-2xl mx-auto bg-gray-900 bg-opacity-70 p-8 rounded-lg">
+                <h3 class="text-2xl font-bold mb-4">Ready to Join Our Adventure?</h3>
+                <p class="text-gray-300 mb-6">Connect with our community through these platforms:</p>
+                
+                <div class="flex flex-wrap justify-center gap-6 mb-8">
+                    <!-- Discord -->
+                    <div class="social-card">
+                        <a href="https://discord.gg" class="flex flex-col items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/88e17dd9-3175-4bfd-807b-01ecf2ca935e.png" alt="Discord logo with Minecraft pixelated style" class="w-16 h-16 mb-2 social-icon" />
+                            <span class="text-lg font-bold">Discord</span>
+                        </a>
+                    </div>
+                    
+                    <!-- WhatsApp -->
+                    <div class="social-card">
+                        <a href="https://wa.me" class="flex flex-col items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/094b0eb0-5a9c-4d10-8c41-e714954a0794.png" alt="WhatsApp logo with green Minecraft block background" class="w-16 h-16 mb-2 social-icon" />
+                            <span class="text-lg font-bold">WhatsApp</span>
+                        </a>
+                    </div>
+                    
+                    <!-- Admin Chat -->
+                    <div class="social-card">
+                        <a href="#" class="flex flex-col items-center">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2cba5410-324e-42e8-aec9-7e58d61c96db.png" alt="Minecraft command block with chat symbol" class="w-16 h-16 mb-2 social-icon" />
+                            <span class="text-lg font-bold">Admin Chat</span>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="server-connect mb-6">
+                    <h4 class="text-xl font-bold mb-2">Direct Connect</h4>
+                    <div class="bg-gray-800 p-3 rounded-lg font-mono text-left max-w-md mx-auto">
+                        <span class="text-green-500">IP:</span> hoshinosmp.my.id<br>
+                        <span class="text-green-500">Port:</span> 25603
+                    </div>
+                </div>
+                
+                <p class="text-gray-400 text-sm">Having trouble connecting? Contact our admin team for assistance!</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="bg-black bg-opacity-80 py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/314ebddc-1950-4f8e-899b-6db13d5490bd.png" alt="Hoshino SMP footer logo with pixelated design" class="h-12" />
+                    <p class="text-gray-400 mt-2">A friendly Minecraft survival multiplayer server</p>
+                </div>
+                
+                <div class="text-center md:text-right">
+                    <p class="text-gray-400">© 2023 Hoshino SMP. All rights reserved.</p>
+                    <p class="text-gray-500 text-sm">Not affiliated with Mojang or Microsoft.</p>
+                    <div class="flex justify-center md:justify-end gap-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-green-500">Terms</a>
+                        <a href="#" class="text-gray-400 hover:text-green-500">Privacy</a>
+                        <a href="#" class="text-gray-400 hover:text-green-500">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Check server status
+        function checkServerStatus() {
+            // In a real implementation, this would ping the server
+            // For demo, we'll simulate with random status
+            const statusIndicator = document.querySelector('.status-indicator');
+            const statusText = document.querySelector('.status-text');
+            const lastUpdated = document.getElementById('last-updated');
+            
+            // Simulate online status
+            statusIndicator.classList.remove('bg-red-500');
+            statusIndicator.classList.add('bg-green-500');
+            statusText.classList.remove('status-offline');
+            statusText.classList.add('status-online');
+            statusText.textContent = 'ONLINE';
+            lastUpdated.textContent = new Date().toLocaleTimeString();
+            
+            // Uncomment below for actual server ping implementation
+            /*
+            fetch('https://api.mcsrvstat.us/2/hoshinosmp.my.id:25603')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.online) {
+                        statusIndicator.classList.remove('bg-red-500');
+                        statusIndicator.classList.add('bg-green-500');
+                        statusText.classList.remove('status-offline');
+                        statusText.classList.add('status-online');
+                        statusText.textContent = 'ONLINE';
+                    } else {
+                        statusIndicator.classList.remove('bg-green-500');
+                        statusIndicator.classList.add('bg-red-500');
+                        statusText.classList.remove('status-online');
+                        statusText.classList.add('status-offline');
+                        statusText.textContent = 'OFFLINE';
+                    }
+                    lastUpdated.textContent = new Date().toLocaleTimeString();
+                })
+                .catch(() => {
+                    statusIndicator.classList.remove('bg-green-500');
+                    statusIndicator.classList.add('bg-red-500');
+                    statusText.classList.remove('status-online');
+                    statusText.classList.add('status-offline');
+                    statusText.textContent = 'OFFLINE';
+                    lastUpdated.textContent = new Date().toLocaleTimeString();
+                });
+            */
+        }
+        
+        // Animate Minecraft particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('block-pixel');
+                
+                // Random properties
+                const size = Math.random() * 16 + 8;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 5;
+                const duration = Math.random() * 10 + 5;
+                
+                // Set styles
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.top = `${posY}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.backgroundImage = 'url(https://placehold.co/' + size + 'x' + size + ')';
+                particle.style.opacity = Math.random() * 0.5 + 0.3;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // Show full rules modal
+        document.getElementById('show-full-rules').addEventListener('click', function() {
+            alert("Full Server Rules:\n\n1. Be respectful to all players\n2. No griefing or stealing\n3. PvP is consensual only\n4. No hacked clients or cheats\n5. Keep the world tidy\n6. No spamming in chat\n7. Follow staff instructions\n8. No inappropriate builds\n9. Report bugs to staff\n10. Have fun!");
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            checkServerStatus();
+            createParticles();
+            
+            // Refresh status every 5 minutes
+            setInterval(checkServerStatus, 300000);
+        });
+    </script>
+</body>
+</html>
+
